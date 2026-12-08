@@ -1,0 +1,25 @@
+#
+#Server:
+#  port: 8761
+#
+#spring:
+#  application:
+#    name: job-portal-ErukaServer
+#
+#
+
+server:
+  port: 8761
+
+spring:
+  application:
+    name: job-portal-EurekaServer
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+
+  server:
+    enable-self-preservation: true
+

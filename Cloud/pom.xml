@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.parent</groupId>
+        <artifactId>JobPortal</artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath> <!-- lookup parent from repository -->
+    </parent>
+    <artifactId>Cloud-JobPortal</artifactId>
+    <packaging>pom</packaging>
+
+    <name>Job-portal-Cloud</name>
+    <description>Cloud Infrastructure Modules -discovery,Gateway, Server Config</description>
+   <modules>
+       <module>job-portal-ErukaServer</module>
+       <module>job-portal-ConfigServer</module>
+   </modules>
+
+</project>

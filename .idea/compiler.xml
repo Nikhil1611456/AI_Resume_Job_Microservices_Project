@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile default="true" name="Default" enabled="true" />
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="job-portal-ConfigServer" />
+        <module name="Common-library" />
+        <module name="job-portal-ErukaServer" />
+      </profile>
+      <profile name="Annotation profile for JobPortal" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="job-portal-Job-Service" />
+        <module name="job-portal-Application-Service" />
+        <module name="job-portal-resumeService" />
+        <module name="job-portal-JobPreferenceService" />
+        <module name="job-portal-CompanyServcie" />
+        <module name="job-portal-userServcie" />
+      </profile>
+    </annotationProcessing>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="Common-library" options="-parameters" />
+      <module name="JobPortal" options="" />
+      <module name="job-portal-Application-Service" options="-parameters" />
+      <module name="job-portal-CompanyServcie" options="-parameters" />
+      <module name="job-portal-ConfigServer" options="-parameters" />
+      <module name="job-portal-ErukaServer" options="-parameters" />
+      <module name="job-portal-Job-Service" options="-parameters" />
+      <module name="job-portal-JobPreferenceService" options="-parameters" />
+      <module name="job-portal-resumeService" options="-parameters" />
+      <module name="job-portal-userServcie" options="-parameters" />
+    </option>
+  </component>
+</project>
