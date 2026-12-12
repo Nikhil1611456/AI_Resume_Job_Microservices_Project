@@ -76,5 +76,5 @@ public class JobResponse {
     @NotNull(message = "Published date is required")
     private LocalDateTime publishedAt;
 
-    private String employeeId;
+    private Long employeeId;
 }

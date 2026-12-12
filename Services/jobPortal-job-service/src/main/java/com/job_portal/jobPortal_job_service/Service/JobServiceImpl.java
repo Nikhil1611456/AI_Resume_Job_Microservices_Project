@@ -10,6 +10,7 @@ import com.job_portal.jobPortal_job_service.MapperClass.MapToJobResponse;
 import com.job_portal.jobPortal_job_service.Repository.JobServiceRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class JobServiceImpl implements JobService {
 
     private final JobServiceRepository jobServiceRepository;
@@ -34,6 +36,7 @@ public class JobServiceImpl implements JobService {
         job.setRequirements(request.getRequirements());
         job.setResponsibilities(request.getResponsibilities());
         job.setBenefits(request.getBenefits());
+        job.setEmployeeId(request.getEmployerId());
         job.setCompanyName(request.getCompanyName());
         job.setCategory(request.getCategory());
         job.setSkillSet(request.getSkillSet());
@@ -125,6 +128,8 @@ public class JobServiceImpl implements JobService {
 
     @Override
     public List<JobResponse> getJobs(JobSearchRequest request) {
+        System.out.println("Received WorkMode: " + request.getWorkMode());
+        log.info("Received WorkMode: " + request);
         Specification<Job> specification =
                JobSpecification.build(request);
 

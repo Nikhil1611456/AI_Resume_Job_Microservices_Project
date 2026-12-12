@@ -33,7 +33,7 @@ public class UserEntity {
     private String profilePicture;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private UserRole role=UserRole.ROLE_user;
+    private UserRole role=UserRole.USER;
     @Enumerated(EnumType.STRING)
     private UserStatus status;
     @CreationTimestamp

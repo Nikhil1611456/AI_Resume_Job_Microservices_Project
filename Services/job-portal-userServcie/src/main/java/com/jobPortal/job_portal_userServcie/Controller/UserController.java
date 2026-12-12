@@ -32,11 +32,19 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
+    @GetMapping()
+    public ResponseEntity<UserResponse> getProfileByUserID( @RequestHeader("X-USER-ID") String userId){
+        Long id=Long.parseLong(userId);
+        UserEntity user=userService.getUserById(id);
+        return ResponseEntity.ok(UserMapper.map(user));
+    }
+
     @GetMapping("/{userId}")
-    public ResponseEntity<UserResponse> getProfileByUserID(@PathVariable Long userId){
+    public ResponseEntity<UserResponse> getByUserID( @PathVariable Long userId){
         UserEntity user=userService.getUserById(userId);
         return ResponseEntity.ok(UserMapper.map(user));
     }
+
 
     @GetMapping("/list")
     public ResponseEntity<List<UserResponse>> getListUserID(){

@@ -21,7 +21,7 @@ public class JobSpecification {
             if (request.getWorkMode() != null) {
 
                 predicates.add(
-                        root.get("workMode").in(request.getWorkMode())
+                        cb.equal(root.get("workMode"), request.getWorkMode())
                 );
             }
 
@@ -78,7 +78,7 @@ public class JobSpecification {
 
                 predicates.add(
                         cb.like(
-                                cb.lower(root.get("companyTitle")),
+                                cb.lower(root.get("companyName")),
                                 "%" + request.getCompanyName().toLowerCase() + "%"
                         )
                 );

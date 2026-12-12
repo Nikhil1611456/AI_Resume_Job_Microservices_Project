@@ -13,20 +13,15 @@ import java.util.Set;
 @AllArgsConstructor
 @NoArgsConstructor
 public class JobSearchRequest {
+
+
     private WorkMode workMode;
-
     private JobType jobType;
-
     private JobCategory category;
-
     private String city;
-
     private String skill;
-
     private Integer minExperience;
-
     private Integer maxExperience;
-
     private String companyName;
 
 

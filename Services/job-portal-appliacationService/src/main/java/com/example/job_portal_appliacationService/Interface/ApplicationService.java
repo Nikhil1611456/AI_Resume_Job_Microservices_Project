@@ -11,7 +11,7 @@ public interface ApplicationService {
     ApplicationResponse createApplication(Long candidateId,ApplicationRequest application);
     ApplicationResponse getApplicationById(Long id);
     List<ApplicationResponse> getApplicationsByUserId(Long candidateId);
-    List<ApplicationResponse> getApplicationByCompanyId(Long companyId);
+    List<ApplicationResponse> getApplicationByCompanyName(String companyName);
    List<ApplicationResponse> getApplicationByJobId(Long jobId);
    ApplicationResponse updateApplicationById(Long id, ApplicationStatus status);
    void deleteApplicationById(Long id);

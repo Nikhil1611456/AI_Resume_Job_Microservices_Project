@@ -90,7 +90,7 @@ public class JobServiceController {
     }
 
     // 5. Search Jobs Using Dynamic Filters
-    @PostMapping("/search")
+    @GetMapping("/search")
     public ResponseEntity<List<JobResponse>> searchJobs(
             @RequestBody JobSearchRequest request) {
 
@@ -99,7 +99,7 @@ public class JobServiceController {
         );
     }
 
-    @GetMapping("/search")
+    @GetMapping("/searchParam")
     public ResponseEntity<List<JobResponse>> searchJobs(
 
             @RequestParam(required = false) WorkMode workMode,

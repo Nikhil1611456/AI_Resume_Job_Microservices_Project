@@ -38,6 +38,7 @@ public class Job {
     @Column(nullable = false)
     private String companyName;
 
+    @Column(nullable = false)
     private String employeeId;
 
     @Column(nullable = false)

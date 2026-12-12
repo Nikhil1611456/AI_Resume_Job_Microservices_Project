@@ -15,7 +15,7 @@ public interface ApplicationServiceRepo extends JpaRepository<Application, Long>
     List<Application> findByEmployeeId(Long employeeId);
 
     List<Application> findByJobId(Long jobId);
-
+    Optional<Application> findByCompanyName(String name);
     Optional<Application> findByCandidateIdAndJobId(
             Long candidateId, Long jobId
     );

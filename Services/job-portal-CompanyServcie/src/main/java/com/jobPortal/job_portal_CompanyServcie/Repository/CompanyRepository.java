@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CompanyRepository extends JpaRepository<Company,Long> {
@@ -34,4 +35,6 @@ public interface CompanyRepository extends JpaRepository<Company,Long> {
     List<Company> search(@Param("status") CompanyStatus status,
                          @Param("industry") IndustryType industry,
                          @Param("type") CompanyType type);
+
+    Optional<Company> findByName(String name);
 }

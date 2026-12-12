@@ -69,11 +69,113 @@ public class CompanyService implements CompanyServiceInterface {
         Company company = findOrThrow(id);
         companyRepository.delete(company);
     }
+    @Transactional
+    public List<CompanyResponse> createBulkCompany(List<CompanyRequest> requests) {
+
+        if (requests == null || requests.isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Company request list cannot be empty"
+            );
+        }
+
+        // Validate duplicate names and registration numbers
+        List<String> names = new ArrayList<>();
+        List<String> registrationNumbers = new ArrayList<>();
+
+        for (CompanyRequest request : requests) {
+
+            if (request.getName() == null || request.getName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Company name cannot be empty"
+                );
+            }
+
+            if (request.getRegistrationNumber() == null ||
+                    request.getRegistrationNumber().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "Registration number cannot be empty"
+                );
+            }
+
+            if (names.contains(request.getName().trim().toLowerCase())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Duplicate company name in request: " + request.getName()
+                );
+            }
+
+            if (registrationNumbers.contains(
+                    request.getRegistrationNumber().trim().toLowerCase())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Duplicate registration number in request: "
+                                + request.getRegistrationNumber()
+                );
+            }
+
+            names.add(request.getName().trim().toLowerCase());
+            registrationNumbers.add(
+                    request.getRegistrationNumber().trim().toLowerCase()
+            );
+
+            if (companyRepository.existsByName(request.getName())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Company already exists: " + request.getName()
+                );
+            }
+
+            if (companyRepository.existsByRegistrationNumber(
+                    request.getRegistrationNumber())) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Registration number already exists: "
+                                + request.getRegistrationNumber()
+                );
+            }
+        }
+
+        // Convert DTOs into entities
+        List<Company> companies = new ArrayList<>();
+
+        for (CompanyRequest request : requests) {
+
+            Company company = new Company();
+
+            applyRequest(company, request);
+
+            // Companies must wait for verification
+            company.setCompanyStatus(CompanyStatus.PENDING_VERIFICATION);
+
+            companies.add(company);
+        }
+
+        // Save all companies in one repository operation
+        List<Company> savedCompanies = companyRepository.saveAll(companies);
+
+        // Convert entities into response DTOs
+        return savedCompanies.stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
     @Override
     @Transactional(readOnly = true)
     public CompanyResponse getCompany(Long companyId) {
         return toResponse(findOrThrow(companyId));
+    }
+
+
+    @Transactional(readOnly = true)
+    public CompanyResponse getCompanyByName(String companyName) {
+        return toResponse(companyRepository.findByName(companyName)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Company not found with name: " + companyName
+                )));
     }
 
     @Override

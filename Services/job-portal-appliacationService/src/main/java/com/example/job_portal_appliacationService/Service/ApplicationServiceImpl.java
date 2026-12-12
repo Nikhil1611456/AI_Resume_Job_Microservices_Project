@@ -7,16 +7,23 @@ import com.example.job_portal_appliacationService.Enums.AiShortListStatus;
 import com.example.job_portal_appliacationService.Enums.ApplicationStatus;
 import com.example.job_portal_appliacationService.Interface.ApplicationService;
 import com.example.job_portal_appliacationService.Repository.ApplicationServiceRepo;
+import com.example.job_portal_appliacationService.ServiceClient.CompanyServiceClient;
+import com.example.job_portal_appliacationService.ServiceClient.JobServiceClient;
+import com.example.job_portal_appliacationService.ServiceClient.UserServiceClient;
 import com.jobPortal.job_portal_CompanyServcie.DTos.CompanyResponse;
 import com.job_portal.jobPortal_job_service.DTO.JobResponse;
 import com.zosh.job.DTOs.UserResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +34,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     private final UserServiceClient userServiceClient;
     private final JobServiceClient jobServiceClient;
     private final CompanyServiceClient companyServiceClient;
+    @Qualifier("applicationTaskExecutor")
+    private final Executor applicationTaskExecutor;
 
 
     // 1. Create Application
@@ -37,7 +46,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         // Check whether candidate exists
         UserResponse user =
-                userServiceClient.getUserById(candidateId);
+                userServiceClient.getUserID(candidateId);
 
         if (user == null) {
             throw new ResponseStatusException(
@@ -65,7 +74,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
         // Fetch company details
         CompanyResponse company =
-                companyServiceClient.getCompanyById(job.getCompanyId());
+                companyServiceClient.getCompanyByName(job.getCompanyName());
 
         // Create application entity
         Application application = new Application();
@@ -76,8 +85,8 @@ public class ApplicationServiceImpl implements ApplicationService {
         application.setCoverLetter(request.getCoverLetter());
 
         application.setCompanyName(company.getName());
-        application.setCompanyId(job.getCompanyId());
-        application.setEmployeeId(job.getEmployerId());
+        application.setCompanyName(job.getCompanyName());
+        application.setEmployeeId(job.getEmployeeId());
 
         application.setStatus(ApplicationStatus.PENDING);
         application.setAiShortListStatus(AiShortListStatus.NOT_SCREENED);
@@ -118,13 +127,12 @@ public class ApplicationServiceImpl implements ApplicationService {
 
 
     // 4. Get Applications By Company ID
-    @Override
     @Transactional(readOnly = true)
-    public List<ApplicationResponse> getApplicationByCompanyId(
-            Long companyId) {
+    public List<ApplicationResponse> getApplicationByCompanyName(
+            String name) {
 
         return applicationRepository
-                .findByCompanyId(companyId)
+                .findByCompanyName(name)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -180,15 +188,38 @@ public class ApplicationServiceImpl implements ApplicationService {
 
     // Common Mapping Method
     private ApplicationResponse mapToResponse(Application application) {
+        CompletableFuture<UserResponse> userFuture =
+                CompletableFuture.supplyAsync(
+                        () -> userServiceClient.getUserID(
+                                application.getCandidateId()),
+                        applicationTaskExecutor
+                );
 
-        UserResponse user =
-                userServiceClient.getUserById(application.getCandidateId());
+        CompletableFuture<JobResponse> jobFuture =
+                CompletableFuture.supplyAsync(
+                        () -> jobServiceClient.getJobById(
+                                application.getJobId()),
+                        applicationTaskExecutor
+                );
 
-        JobResponse job =
-                jobServiceClient.getJobById(application.getJobId());
+        CompletableFuture<CompanyResponse> companyFuture =
+                CompletableFuture.supplyAsync(
+                        () -> companyServiceClient.getCompanyByName(
+                                application.getCompanyName()),
+                        applicationTaskExecutor
+                );
 
-        CompanyResponse company =
-                companyServiceClient.getCompanyById(application.getCompanyId());
+        CompletableFuture.allOf(
+                userFuture,
+                jobFuture,
+                companyFuture
+        ).join();
+
+        UserResponse user = userFuture.join();
+
+        JobResponse job = jobFuture.join();
+
+        CompanyResponse company = companyFuture.join();
 
         ApplicationResponse response = new ApplicationResponse();
 

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/companies")
+@RequestMapping("/api/company")
 @RequiredArgsConstructor
 public class CompanyController {
 
@@ -27,6 +27,18 @@ public class CompanyController {
     public ResponseEntity<CompanyResponse> createCompany(@Valid @RequestBody CompanyRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(companyService.createCompany(request));
     }
+
+    // POST /api/companies/bulk
+    @PostMapping("/bulk")
+    public ResponseEntity<List<CompanyResponse>> createBulkCompany(
+            @Valid @RequestBody List<@Valid CompanyRequest> requests) {
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(companyService.createBulkCompany(requests));
+    }
+
+
 
     // PUT /api/companies/{id}
     @PutMapping("/{id}")
@@ -46,6 +58,11 @@ public class CompanyController {
     @GetMapping("/{id}")
     public ResponseEntity<CompanyResponse> getCompany(@PathVariable Long id) {
         return ResponseEntity.ok(companyService.getCompany(id));
+    }
+
+    @GetMapping("/{companyName}")
+    public ResponseEntity<CompanyResponse> getCompany(@PathVariable String companyName) {
+        return ResponseEntity.ok(companyService.getCompanyByName(companyName));
     }
 
     // GET /api/companies

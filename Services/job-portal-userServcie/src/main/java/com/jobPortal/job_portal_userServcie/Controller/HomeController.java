@@ -10,7 +10,7 @@ public class HomeController {
 
     @GetMapping
     public String HomeControllers() {
-        return "HomeController---"+ UserRole.ROLE_admin;
+        return "HomeController---"+ UserRole.ADMIN;
     }
 }
 

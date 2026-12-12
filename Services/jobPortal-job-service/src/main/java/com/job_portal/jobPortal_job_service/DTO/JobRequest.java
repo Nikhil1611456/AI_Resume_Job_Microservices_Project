@@ -20,7 +20,7 @@ public class JobRequest {
 
 
     @NotBlank(message = "Job title is required")
-    private String JobTitle;
+    private String jobTitle;
 
     @NotBlank(message = "Job description is required")
     private String description;
@@ -38,6 +38,9 @@ public class JobRequest {
 
     @NotNull(message = "Job category is required")
     private JobCategory category;
+
+    @NotNull(message = "Employer id is required")
+    private String employerId;
 
     @NotEmpty(message = "At least one skill is required")
     private Set<@NotBlank(message = "Skill cannot be blank") String> skillSet;
